@@ -1,0 +1,533 @@
+<button class="network-motion" data-network-stage type="button" aria-label="Interact with the animated systems engineer">
+  <canvas data-network-motion width="520" height="560" aria-hidden="true"></canvas>
+</button>
+
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-network-motion]');
+
+  if (canvas) {
+    const stage = canvas.closest<HTMLButtonElement>('[data-network-stage]')!;
+    const hero = canvas.closest<HTMLElement>('.hero');
+    const scrollCue = hero?.querySelector<HTMLElement>('.scroll-cue');
+    const context = canvas.getContext('2d');
+    const width = 520;
+    const height = 560;
+    const duration = 18;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    type Language = 'en' | 'es';
+    const copy = {
+      interactionLabel: { en: 'Interact with the animated systems engineer', es: 'Interactúa con el ingeniero de sistemas animado' },
+      tooManyUsers: { en: 'Too many users?', es: '¿Demasiados usuarios?' },
+      serviceOffline: { en: 'Service offline?', es: '¿Servicio fuera de línea?' },
+      slowResponses: { en: 'Slow responses?', es: '¿Respuestas lentas?' },
+      manualDeployments: { en: 'Manual deployments?', es: '¿Despliegues manuales?' },
+      capacity: { en: 'Capacity', es: 'Capacidad' },
+      recovery: { en: 'Recovery', es: 'Recuperación' },
+      performance: { en: 'Performance', es: 'Rendimiento' },
+      automation: { en: 'Automation', es: 'Automatización' },
+      systemSimulation: { en: 'SYSTEM / ILLUSTRATIVE SIMULATION', es: 'SISTEMA / SIMULACIÓN ILUSTRATIVA' },
+      trafficRerouted: { en: 'Traffic rerouted', es: 'Tráfico redirigido' },
+      serviceAvailable: { en: 'Service available', es: 'Servicio disponible' },
+      instanceA: { en: 'Instance A', es: 'Instancia A' },
+      instanceB: { en: 'Instance B', es: 'Instancia B' },
+      instanceC: { en: 'Instance C', es: 'Instancia C' },
+      offline: { en: 'Offline', es: 'Sin conexión' },
+      dataLayer: { en: 'Data layer', es: 'Capa de datos' },
+      readyNextStep: { en: 'Ready for the next step.', es: 'Listo para el siguiente paso.' },
+      ohNo: { en: 'Oh, no.', es: 'Oh, no.' },
+      letsBuild: { en: 'Let’s build.', es: 'Vamos a construir.' },
+      onIt: { en: 'On it.', es: 'En ello.' },
+      backOnline: { en: 'Back online.', es: 'En línea de nuevo.' },
+      working: { en: 'I’m working…', es: 'Estoy trabajando…' },
+    } as const;
+    type CopyKey = keyof typeof copy;
+    let language: Language = document.documentElement.lang === 'es' ? 'es' : 'en';
+    const translate = (key: CopyKey) => copy[key][language];
+    let time = reducedMotion.matches ? duration - 0.8 : 0;
+    let previous = 0;
+    let frame = 0;
+    let visible = true;
+    let palette = readPalette();
+    let reactionStarted = -Infinity;
+    let cueActive = false;
+    const pointer = { active: false, x: width / 2, y: height / 2 };
+
+    function readPalette() {
+      const styles = getComputedStyle(document.documentElement);
+      const token = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
+      return {
+        paper: token('--paper', '#ffffff'),
+        ink: token('--ink', '#181a1f'),
+        muted: token('--muted', '#61656f'),
+        line: token('--line', '#e3e5e9'),
+        blue: token('--blue', '#2457eb'),
+        soft: token('--soft', '#f5f6f8'),
+        selected: token('--selected', '#eef3ff'),
+        error: token('--error', '#9a2828'),
+        errorBackground: token('--error-bg', '#fff5f5'),
+      };
+    }
+
+    const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value));
+    const mix = (from: number, to: number, progress: number) => from + (to - from) * progress;
+    const ease = (value: number) => {
+      const progress = clamp(value);
+      return 1 - Math.pow(1 - progress, 4);
+    };
+
+    function resize() {
+      if (!context) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas!.width = Math.round(width * dpr);
+      canvas!.height = Math.round(height * dpr);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(time);
+    }
+
+    function roundedRect(x: number, y: number, w: number, h: number, fill: string, stroke?: string, radius = 6) {
+      if (!context) return;
+      context.beginPath();
+      context.roundRect(x, y, w, h, radius);
+      context.fillStyle = fill;
+      context.fill();
+      if (stroke) {
+        context.strokeStyle = stroke;
+        context.lineWidth = 1.2;
+        context.stroke();
+      }
+    }
+
+    function line(x: number, y: number, endX: number, endY: number, color = palette.line, lineWidth = 1, dash: number[] = []) {
+      if (!context) return;
+      context.beginPath();
+      context.strokeStyle = color;
+      context.lineWidth = lineWidth;
+      context.lineCap = 'round';
+      context.setLineDash(dash);
+      context.moveTo(x, y);
+      context.lineTo(endX, endY);
+      context.stroke();
+      context.setLineDash([]);
+    }
+
+    function dot(x: number, y: number, radius: number, color: string) {
+      if (!context) return;
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+      context.fillStyle = color;
+      context.fill();
+    }
+
+    function text(value: string, x: number, y: number, size = 13, color = palette.ink, weight = 500, align: CanvasTextAlign = 'left') {
+      if (!context) return;
+      context.font = `${weight} ${size}px "Nata Sans", sans-serif`;
+      context.fillStyle = color;
+      context.textAlign = align;
+      context.fillText(value, x, y);
+      context.textAlign = 'left';
+    }
+
+    function card(x: number, y: number, w: number, label: string, angle = 0, active = false) {
+      if (!context) return;
+      context.save();
+      context.translate(x + w / 2, y + 20);
+      context.rotate(angle);
+      roundedRect(-w / 2, -20, w, 40, active ? palette.selected : palette.paper, active ? palette.blue : palette.line, 5);
+      text(label, -w / 2 + 12, 5, 12, active ? palette.blue : palette.ink, 550);
+      context.restore();
+    }
+
+    function character(x: number, ground: number, options: { jump?: number; tilt?: number; squash?: number; look?: number; up?: number; blink?: boolean; eyeOpen?: number; eyeWide?: number } = {}) {
+      if (!context) return;
+      const { jump = 0, tilt = 0, squash = 0, look = 0, up = 0, blink = false, eyeOpen = 1, eyeWide = 1 } = options;
+      const size = 58;
+      context.save();
+      context.globalAlpha = 0.12;
+      context.fillStyle = palette.ink;
+      context.beginPath();
+      context.ellipse(x + size / 2, ground + 2, size * 0.42 * (1 - jump / 130), 4, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+
+      context.save();
+      context.translate(x + size / 2, ground - jump - size / 2);
+      context.rotate(tilt);
+      context.scale(1 + squash * 0.35, 1 - squash * 0.4);
+      roundedRect(-size / 2, -size / 2, size, size, palette.blue, undefined, 10);
+      for (const side of [-1, 1]) {
+        const eyeX = side * size * 0.18 + look;
+        const eyeY = -size * 0.12 + up;
+        if (blink) line(eyeX - 4, eyeY, eyeX + 4, eyeY, '#ffffff', 2.5);
+        else {
+          context.beginPath();
+          context.ellipse(eyeX, eyeY, 4.5 * eyeWide, 4.5 * eyeOpen, 0, 0, Math.PI * 2);
+          context.fillStyle = '#ffffff';
+          context.fill();
+        }
+      }
+      context.restore();
+    }
+
+    function characterEffect(x: number, ground: number, currentTime: number) {
+      if (!context) return;
+      const centerX = x + 29;
+      const centerY = ground - 78;
+      if (currentTime >= 2.2 && currentTime < 3.1) {
+        text('!', centerX, centerY, 24, palette.blue, 700, 'center');
+      }
+      if (currentTime >= 6.4 && currentTime < 7.25) {
+        dot(centerX, centerY - 3, 7, '#f1e7ac');
+        for (let index = 0; index < 7; index++) {
+          const angle = index * Math.PI * 2 / 7;
+          line(
+            centerX + Math.cos(angle) * 11,
+            centerY - 3 + Math.sin(angle) * 11,
+            centerX + Math.cos(angle) * 16,
+            centerY - 3 + Math.sin(angle) * 16,
+            palette.blue,
+            1.4,
+          );
+        }
+      }
+      if (currentTime >= 10.8 && currentTime < 12.1) {
+        for (let index = 0; index < 3; index++) {
+          const progress = (currentTime * 1.7 + index * 0.34) % 1;
+          context.save();
+          context.globalAlpha *= 1 - progress;
+          dot(x + 8 - index * 7 - progress * 6, ground - 62 - progress * 18, 2.4, palette.blue);
+          context.restore();
+        }
+      }
+    }
+
+    function speech(x: number, y: number, label: string) {
+      if (!context) return;
+      context.font = '500 11px "Nata Sans", sans-serif';
+      const boxWidth = context.measureText(label).width + 22;
+      roundedRect(x, y, boxWidth, 28, palette.paper, palette.line, 5);
+      text(label, x + 11, y + 18, 11, palette.muted, 500);
+    }
+
+    const cardLandings = [
+      { x: 28, y: 394, angle: -0.07, width: 142, problem: 'tooManyUsers', answer: 'capacity' },
+      { x: 176, y: 394, angle: 0.06, width: 150, problem: 'serviceOffline', answer: 'recovery' },
+      { x: 42, y: 342, angle: 0.07, width: 150, problem: 'slowResponses', answer: 'performance' },
+      { x: 212, y: 342, angle: -0.08, width: 170, problem: 'manualDeployments', answer: 'automation' },
+    ];
+
+    function dropY(currentTime: number, index: number) {
+      const delay = 0.35 + index * 0.62;
+      let elapsed = currentTime - delay;
+      const floor = cardLandings[index].y;
+      if (elapsed < 0) return -60;
+      const impact = Math.sqrt((floor + 60) / 330);
+      if (elapsed < impact) return -60 + 330 * elapsed * elapsed;
+      elapsed -= impact;
+      if (elapsed < 0.55) return floor - 22 * Math.abs(Math.sin(elapsed * Math.PI / 0.275)) * Math.exp(-elapsed * 4);
+      return floor;
+    }
+
+    function drawCards(currentTime: number) {
+      const organize = ease((currentTime - 4.8) / 2.1);
+      cardLandings.forEach((item, index) => {
+        const targetX = 42 + (index % 2) * 178;
+        const targetY = 330 + Math.floor(index / 2) * 52;
+        const x = mix(item.x, targetX, organize);
+        const y = mix(dropY(Math.min(currentTime, 4.8), index), targetY, organize);
+        const label = translate((organize > 0.55 ? item.answer : item.problem) as CopyKey);
+        card(x, y, item.width, label, item.angle * (1 - organize), organize > 0.5);
+      });
+    }
+
+    function packet(points: number[][], progress: number, color = palette.blue) {
+      const lengths: number[] = [];
+      let total = 0;
+      for (let index = 1; index < points.length; index++) {
+        const length = Math.hypot(points[index][0] - points[index - 1][0], points[index][1] - points[index - 1][1]);
+        lengths.push(length);
+        total += length;
+      }
+      let distance = ((progress % 1) + 1) % 1 * total;
+      for (let index = 0; index < lengths.length; index++) {
+        if (distance <= lengths[index]) {
+          const position = distance / lengths[index];
+          dot(mix(points[index][0], points[index + 1][0], position), mix(points[index][1], points[index + 1][1], position), 3, color);
+          return;
+        }
+        distance -= lengths[index];
+      }
+    }
+
+    function drawSystem(currentTime: number) {
+      if (!context) return;
+      const alpha = ease((currentTime - 7.7) / 1.1);
+      const failure = currentTime >= 10.4 && currentTime < 12.2;
+      const growth = currentTime >= 14.2;
+      context.save();
+      context.globalAlpha *= alpha;
+      roundedRect(24, 164, 424, 246, palette.soft, palette.line, 10);
+      text(translate('systemSimulation'), 44, 191, language === 'es' ? 8.5 : 9, palette.muted, 650);
+      dot(44, 214, 3.5, failure ? '#b66b14' : palette.blue);
+      text(failure ? translate('trafficRerouted') : translate('serviceAvailable'), 56, 218, 11, failure ? '#b66b14' : palette.blue, 650);
+
+      for (let index = 0; index < (growth ? 8 : 4); index++) {
+        const x = 44 + ((currentTime * 72 + index * 53) % 376);
+        dot(x, 142, 3, palette.blue);
+      }
+
+      const boxes = growth
+        ? [[44, 268, 102, translate('instanceA')], [184, 268, 102, translate('instanceB')], [324, 268, 102, translate('instanceC')]]
+        : [[60, 268, 132, translate('instanceA')], [280, 268, 132, translate('instanceB')]];
+      const origin = [236, 246];
+
+      line(origin[0], 240, origin[0], origin[1], palette.blue, 1.4);
+      boxes.forEach(([x, y, boxWidth, label], index) => {
+        const offline = failure && index === 0;
+        const centerX = Number(x) + Number(boxWidth) / 2;
+        const connection = offline ? palette.line : palette.blue;
+        const dash = offline ? [4, 4] : [];
+        line(origin[0], origin[1], centerX, origin[1], connection, 1.2, dash);
+        line(centerX, origin[1], centerX, Number(y), connection, 1.2, dash);
+        line(centerX, Number(y) + 36, centerX, 344, connection, 1.2, dash);
+        line(centerX, 344, 236, 344, connection, 1.2, dash);
+        roundedRect(Number(x), Number(y), Number(boxWidth), 36, offline ? palette.errorBackground : palette.paper, offline ? palette.error : palette.blue, 5);
+        text(offline ? translate('offline') : String(label), centerX, Number(y) + 23, 11, offline ? palette.error : palette.ink, 500, 'center');
+        if (!offline) {
+          packet([origin, [centerX, origin[1]], [centerX, Number(y)]], currentTime * 0.7 + index * 0.24);
+          packet([[centerX, Number(y) + 36], [centerX, 344], [236, 344], [236, 360]], currentTime * 0.76 + index * 0.2);
+        }
+      });
+
+      line(236, 344, 236, 360, palette.blue, 1.2);
+      roundedRect(178, 360, 116, 28, palette.paper, palette.line, 4);
+      text(translate('dataLayer'), 236, 378, 10, palette.ink, 550, 'center');
+
+      if (growth) {
+        const ready = ease((currentTime - 14.2) / 0.8);
+        context.globalAlpha *= ready;
+        roundedRect(68, 88, 332, 38, palette.selected, palette.blue, 5);
+        text(translate('readyNextStep'), 234, 112, 13, palette.blue, 650, 'center');
+      }
+      context.restore();
+    }
+
+    function draw(currentTime: number) {
+      if (!context) return;
+      context.clearRect(0, 0, width, height);
+      const loopAlpha = Math.min(ease(currentTime / 0.5), ease((duration - currentTime) / 0.65));
+      context.save();
+      context.globalAlpha = reducedMotion.matches ? 1 : loopAlpha;
+      const ground = 470;
+      line(18, ground, 502, ground, palette.line, 1.3);
+
+      if (currentTime < 8.7) {
+        context.save();
+        context.globalAlpha *= 1 - ease((currentTime - 7.6) / 1.1);
+        drawCards(currentTime);
+        context.restore();
+      }
+      if (currentTime >= 7.7) drawSystem(currentTime);
+
+      let characterX = 12;
+      let jump = 0;
+      let tilt = 0;
+      let squash = 0;
+      let look = 4;
+      let up = 0;
+      let eyeOpen = 1;
+      let eyeWide = 1;
+
+      if (currentTime < 4.8) {
+        const reaction = Math.max(0, 1 - Math.abs(currentTime - 2.5) * 3.5);
+        squash = reaction * 0.25;
+        tilt = -reaction * 0.12;
+        up = -reaction * 5;
+        eyeWide = 1 + reaction * 0.45;
+        if (currentTime > 3.1 && currentTime < 4.1) {
+          tilt = 0.08;
+          look = 6;
+          eyeWide = 1.2;
+        }
+        if (currentTime > 2.1 && currentTime < 4.3) speech(8, 282, translate('ohNo'));
+      } else if (currentTime < 8.6) {
+        const travel = ease((currentTime - 4.8) / 3.8);
+        characterX = mix(12, 444, travel);
+        jump = Math.abs(Math.sin((currentTime - 4.8) * Math.PI * 1.8)) * 11;
+        tilt = Math.sin((currentTime - 4.8) * Math.PI * 1.8) * 0.11;
+        squash = Math.sin((currentTime - 4.8) * Math.PI * 3.6) * 0.1;
+        eyeOpen = 0.92;
+        if (currentTime < 7.3) speech(Math.min(characterX, 412), 255, translate('letsBuild'));
+      } else {
+        characterX = 444;
+        look = -4;
+        const incident = currentTime - 10.4;
+        if (incident >= 0 && incident < 1.8) {
+          jump = Math.abs(Math.sin(incident * Math.PI * 2)) * 18 * Math.exp(-incident * 0.5);
+          tilt = -Math.sin(incident * 7) * 0.12;
+          eyeOpen = incident > 1.05 ? 0.55 : 1.35;
+          up = incident < 0.5 ? -5 : 2;
+          speech(414, 414, translate('onIt'));
+        } else if (currentTime >= 12.2 && currentTime < 13.8) {
+          squash = Math.sin(currentTime * 12) * 0.05;
+          eyeOpen = 0.8;
+          speech(language === 'es' ? 370 : 392, 414, translate('backOnline'));
+        }
+        const celebration = currentTime - 14.4;
+        if (celebration >= 0 && celebration < 1.5) {
+          jump = Math.abs(Math.sin(celebration * Math.PI * 1.8)) * 21 * Math.exp(-celebration * 0.45);
+          squash = Math.sin(celebration * 9) * 0.12;
+        }
+      }
+
+      const pointerDistance = Math.hypot(pointer.x - (characterX + 29), pointer.y - (ground - jump - 29));
+      if (pointer.active) {
+        look += clamp((pointer.x - characterX - 29) / 95, -1, 1) * 5;
+        up += clamp((pointer.y - ground + jump + 29) / 120, -1, 1) * 3;
+        if (pointerDistance < 115) {
+          eyeWide = Math.max(eyeWide, 1.28);
+          tilt += clamp((characterX + 29 - pointer.x) / 320, -0.1, 0.1);
+        }
+      }
+      if (cueActive) {
+        look = -5;
+        up = 4;
+        squash += Math.sin(performance.now() * 0.008) * 0.04;
+      }
+
+      const reactionAge = (performance.now() - reactionStarted) / 1000;
+      if (reactionAge >= 0 && reactionAge < 1.6) {
+        const reactionProgress = clamp(reactionAge / 0.9);
+        jump += Math.sin(reactionProgress * Math.PI) * 34;
+        tilt += Math.sin(reactionProgress * Math.PI * 2) * 0.12;
+        eyeWide = 1.35;
+        eyeOpen = 1.2;
+        speech(Math.max(8, characterX - 12), Math.max(70, ground - jump - 102), translate('working'));
+      }
+
+      characterEffect(characterX, ground - jump, currentTime);
+      character(characterX, ground, {
+        jump,
+        tilt,
+        squash,
+        look,
+        up,
+        eyeOpen,
+        eyeWide,
+        blink: currentTime % 3.8 > 3.67,
+      });
+
+      if (currentTime >= 14.4 && currentTime < 16) {
+        context.save();
+        context.globalAlpha *= 1 - ease((currentTime - 15.1) / 0.9);
+        for (let index = 0; index < 5; index++) {
+          const angle = -Math.PI / 2 + (index - 2) * 0.46;
+          const radius = 30 + (currentTime - 14.4) * 21;
+          dot(characterX + 29 + Math.cos(angle) * radius, ground - 62 + Math.sin(angle) * radius, 2.4, palette.blue);
+        }
+        context.restore();
+      }
+      context.restore();
+    }
+
+    function animate(timestamp: number) {
+      const delta = previous ? Math.min((timestamp - previous) / 1000, 0.05) : 0;
+      previous = timestamp;
+      if (!reducedMotion.matches && visible && !document.hidden) {
+        time = (time + delta) % duration;
+        draw(time);
+      }
+      frame = requestAnimationFrame(animate);
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      previous = 0;
+    }, { threshold: 0.08 });
+    observer.observe(canvas);
+
+    function updatePointer(event: PointerEvent) {
+      const bounds = canvas!.getBoundingClientRect();
+      pointer.active = true;
+      pointer.x = (event.clientX - bounds.left) * width / bounds.width;
+      pointer.y = (event.clientY - bounds.top) * height / bounds.height;
+    }
+
+    hero?.addEventListener('pointermove', updatePointer, { passive: true });
+    hero?.addEventListener('pointerleave', () => { pointer.active = false; }, { passive: true });
+    scrollCue?.addEventListener('pointerenter', () => { cueActive = true; }, { passive: true });
+    scrollCue?.addEventListener('pointerleave', () => { cueActive = false; }, { passive: true });
+    stage.addEventListener('click', () => {
+      if (reducedMotion.matches) return;
+      reactionStarted = performance.now();
+    });
+
+    function updateLanguage(event?: Event) {
+      const requestedLanguage = (event as CustomEvent<{ lang?: string }> | undefined)?.detail?.lang
+        ?? document.documentElement.lang;
+      language = requestedLanguage === 'es' ? 'es' : 'en';
+      stage.setAttribute('aria-label', translate('interactionLabel'));
+      draw(time);
+    }
+    window.addEventListener('languageChanged', updateLanguage);
+
+    reducedMotion.addEventListener('change', () => {
+      time = reducedMotion.matches ? duration - 0.8 : 0;
+      previous = 0;
+      draw(time);
+    });
+
+    const themeObserver = new MutationObserver(() => {
+      palette = readPalette();
+      draw(time);
+    });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('pagehide', () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      themeObserver.disconnect();
+      window.removeEventListener('languageChanged', updateLanguage);
+    }, { once: true });
+
+    updateLanguage();
+    resize();
+    frame = requestAnimationFrame(animate);
+  }
+</script>
+
+<style>
+  .network-motion {
+    appearance: none;
+    display: block;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    align-self: center;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .network-motion:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 13 / 14;
+    touch-action: pan-y;
+  }
+
+  @media (max-width: 800px) {
+    .network-motion {
+      width: min(100%, 520px);
+      margin-inline: auto;
+    }
+  }
+</style>

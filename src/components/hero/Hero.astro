@@ -1,11 +1,15 @@
 ---
 import Text from '../Text.astro';
+import HeroNetworkMotion from './HeroNetworkMotion.astro';
 ---
 <section id="home" class="hero page-width" aria-labelledby="hero-title">
   <div class="hero-main">
-    <p class="hero-intro"><Text en="Hey, I'm Alexis — a software engineer." es="Hey, soy Alexis — ingeniero de software." /></p>
-    <h1 id="hero-title"><Text en="I create thoughtful systems built to scale." es="Creo sistemas con intención, preparados para escalar." /></h1>
-    <p class="hero-description"><Text en="I turn complex workflows into clear, reliable digital products." es="Convierto flujos complejos en productos digitales claros y confiables." /></p>
+    <div class="hero-copy">
+      <p class="hero-intro"><Text en="Hey, I'm Alexis — a software engineer." es="Hey, soy Alexis — ingeniero de software." /></p>
+      <h1 id="hero-title"><Text en="I create thoughtful systems built to scale." es="Creo sistemas con intención, preparados para escalar." /></h1>
+      <p class="hero-description"><Text en="I turn complex workflows into clear, reliable digital products." es="Convierto flujos complejos en productos digitales claros y confiables." /></p>
+    </div>
+    <HeroNetworkMotion />
   </div>
   <a class="scroll-cue" href="#work">
     <Text en="Scroll down" es="Desliza hacia abajo" />
@@ -14,7 +18,8 @@ import Text from '../Text.astro';
 </section>
 <style>
   .hero { min-height: 100svh; display: flex; flex-direction: column; }
-  .hero-main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block: clamp(64px, 10vh, 120px); }
+  .hero-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(420px, .95fr); align-items: center; gap: clamp(36px, 5vw, 88px); padding-block: clamp(64px, 8vh, 96px); }
+  .hero-copy { min-width: 0; }
   .hero-intro { color: var(--muted); font-size: 1.125rem; }
   h1 { max-width: 15ch; margin-top: 30px; font-size: clamp(3rem, 5.1vw, 5rem); font-weight: 550; line-height: 1.04; letter-spacing: -.04em; text-wrap: balance; }
   .hero-description { max-width: 54ch; margin-top: 30px; color: var(--muted); font-size: .9375rem; }
@@ -23,7 +28,7 @@ import Text from '../Text.astro';
   @media(hover: hover) { .scroll-cue:hover .scroll-arrow { transform: translateY(5px); } }
   @media(max-width: 800px) {
     .hero { min-height: calc(100svh - 120px - env(safe-area-inset-top)); }
-    .hero-main { padding-block: 52px; }
+    .hero-main { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-block: 52px 32px; }
     .hero-intro { font-size: .9375rem; }
     h1 { max-width: 12ch; margin-top: 24px; }
     .hero-description { margin-top: 24px; }

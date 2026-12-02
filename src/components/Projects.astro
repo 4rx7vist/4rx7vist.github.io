@@ -1,7 +1,7 @@
 ---
-import { Image } from 'astro:assets';
 import Text from './Text.astro';
 import ArchitectureDiagram from './systems/ArchitectureDiagram.astro';
+import ProjectLaptop from './work/ProjectLaptop.astro';
 import { systems } from '../data/systems';
 import { systemMedia } from '../data/system-media';
 import { sitePath } from '../utils/paths';
@@ -13,7 +13,7 @@ import { sitePath } from '../utils/paths';
       const media = systemMedia[system.slug as keyof typeof systemMedia];
       return <article class:list={['work-item', { reverse: index === 1 }]}>
         <div class="work-media" data-reveal="media">
-          {media ? <a href={sitePath(`systems/${system.slug}/`)} aria-label={`Inspect ${system.name.en}`}><Image src={media} alt={system.name.en} widths={[480, 800, 1200].filter(width => width <= media.width)} sizes="(max-width: 800px) calc(100vw - 48px), 55vw" width={Math.min(1200, media.width)} format="webp" loading="lazy" /></a> : <ArchitectureDiagram nodes={system.architecture} compact />}
+          {media ? <ProjectLaptop media={media} alt={system.name.en} href={sitePath(`systems/${system.slug}/`)} variant={index === 0 ? 'connections' : 'workflow'} /> : <ArchitectureDiagram nodes={system.architecture} compact />}
           <p class="media-caption">{system.imageCaption ? <Text {...system.imageCaption} /> : <Text en="Conceptual architecture · deployment details to be confirmed" es="Arquitectura conceptual · despliegue por confirmar" />}</p>
         </div>
         <div class="work-copy" data-reveal="copy">
@@ -42,9 +42,6 @@ import { sitePath } from '../utils/paths';
   .work-item.reverse { grid-template-columns: 1fr 1.45fr; }
   .reverse .work-media { order: 2; } .reverse .work-copy { order: 1; }
   .work-media { min-width: 0; }
-  .work-media > a { display: block; overflow: hidden; border-radius: var(--radius-media); background: var(--soft); }
-  .work-media img { width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; object-position: center; transition: transform var(--motion-section) var(--ease-out); }
-  .reverse .work-media img { aspect-ratio: 1.85; }
   .media-caption { font-size: .6875rem; color: var(--muted); margin-top: 12px; }
   .work-number { display: flex; align-items: center; gap: 18px; font-size: .6875rem; color: var(--blue); letter-spacing: .06em; }
   .work-number > span { color: var(--muted); letter-spacing: 0; }
@@ -57,7 +54,6 @@ import { sitePath } from '../utils/paths';
   .solution-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 18px 0 0; }
   .solution-tags li { padding: 6px 9px; border: 1px solid var(--line); border-radius: var(--radius-control); color: var(--muted); font-size: .6875rem; line-height: 1.2; }
   .work-copy .text-link { margin-top: 23px; border-bottom: 1px solid var(--ink); }
-  @media(hover: hover) { .work-media a:hover img { transform: scale(1.025); } }
   @media(max-width: 1100px) { .work-item, .work-item.reverse { gap: 35px; grid-template-columns: 1.2fr 1fr; } .work-item.reverse { grid-template-columns: 1fr 1.2fr; } }
   @media(max-width: 800px) { .work { padding-top: 60px; } .work-heading { align-items: flex-start; flex-direction: column; gap: 22px; margin-bottom: 38px; } .work-heading > p { max-width: 50ch; } .work-item, .work-item.reverse { grid-template-columns: 1fr; gap: 28px; } .reverse .work-media, .reverse .work-copy { order: initial; } .work-list { gap: 65px; } .work-summary { max-width: 60ch; } }
 </style>
