@@ -6,17 +6,79 @@ const ideas = [
   { en: 'Developer tools that get out of the way', es: 'Herramientas que simplifican', descEn: 'Exploring small tools that remove repetitive steps from development work.', descEs: 'Explorar herramientas pequeñas que eliminan pasos repetitivos del desarrollo.', tag: 'TOOLING / WORKFLOWS' },
 ];
 ---
-<section id="lab" class="lab" aria-labelledby="lab-title"><div class="page-width lab-inner">
-  <div class="lab-intro" data-reveal="heading"><p class="section-label">LAB</p><h2 class="section-title" id="lab-title"><Text en="Room to experiment." es="Espacio para experimentar." /></h2><p><Text en="Questions worth exploring outside a project brief. These are research directions; the experiments and technical notes are still to come." es="Preguntas para explorar fuera de un proyecto. Estas son líneas de investigación; los experimentos y notas técnicas están por llegar." /></p><span class="lab-status"><Text en="TODO — publish experiments" es="TODO — publicar experimentos" /></span></div>
-  <ul data-reveal="list">{ideas.map(idea => <li><span class="lab-tag">{idea.tag}</span><h3><Text en={idea.en} es={idea.es} /></h3><p><Text en={idea.descEn} es={idea.descEs} /></p></li>)}</ul>
-</div></section>
+<section id="lab" class="lab" aria-labelledby="lab-title">
+  <div class="page-width lab-inner">
+    <h2 class="sr-only" id="lab-title"><Text en="Room to experiment." es="Espacio para experimentar." /></h2>
+    <div class="agent-scene" data-agent-scene role="img" aria-label="A blue agent activates a connected network of nodes">
+      <svg class="agent-graph" viewBox="0 0 460 360" aria-hidden="true">
+        <g class="graph-wires"><path d="M116 69 195 119M195 119 289 86M289 86 367 133M195 119 172 236M172 236 282 225M172 236 219 312M282 225 323 316M367 133 408 226M282 225 408 226M323 316 408 226" /></g>
+        <g class="graph-signals">
+          <path class="signal signal-1" pathLength="1" d="M116 69 195 119" />
+          <path class="signal signal-2" pathLength="1" d="M195 119 289 86 367 133" />
+          <path class="signal signal-3" pathLength="1" d="M195 119 172 236 282 225" />
+          <path class="signal signal-4" pathLength="1" d="M172 236 219 312M282 225 323 316" />
+          <path class="signal signal-5" pathLength="1" d="M367 133 408 226M282 225 408 226M323 316 408 226" />
+        </g>
+        <g class="graph-nodes">
+          <circle class="node node-1" cx="116" cy="69" r="13"/><circle class="node node-2" cx="195" cy="119" r="13"/>
+          <circle class="node node-3" cx="289" cy="86" r="13"/><circle class="node node-4" cx="367" cy="133" r="13"/>
+          <circle class="node node-5" cx="172" cy="236" r="13"/><circle class="node node-6" cx="282" cy="225" r="13"/>
+          <circle class="node node-7" cx="219" cy="312" r="13"/><circle class="node node-8" cx="323" cy="316" r="13"/>
+          <circle class="node node-output" cx="408" cy="226" r="15"/>
+        </g>
+      </svg>
+      <div class="agent-character" aria-hidden="true"><span></span><span></span></div>
+    </div>
+    <ul class="lab-ideas" data-reveal="list">
+      {ideas.map(idea => <li><span class="lab-tag">{idea.tag}</span><h3><Text en={idea.en} es={idea.es} /></h3><p><Text en={idea.descEn} es={idea.descEs} /></p></li>)}
+    </ul>
+  </div>
+</section>
+<script>
+  const scene = document.querySelector<HTMLElement>('[data-agent-scene]');
+  if (scene && 'IntersectionObserver' in window) {
+    let visible = false;
+    const update = () => scene.classList.toggle('is-playing', visible && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }, { threshold: .15 });
+    observer.observe(scene);
+    document.addEventListener('visibilitychange', update);
+  } else scene?.classList.add('is-playing');
+</script>
 <style>
   .lab { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .lab-inner { padding-block: 84px; display: grid; grid-template-columns: .8fr 1fr; gap: 140px; }
-  .section-label { margin-bottom: 24px; } h2 { max-width: 10ch; }
-  .lab-intro > p:not(.section-label) { margin-top: 25px; color: var(--muted); font-size: .875rem; max-width: 40ch; }
-  .lab-status { display: inline-block; font-size: .6875rem; color: var(--muted); padding-top: 24px; }
-  ul { padding: 0; margin: 0; list-style: none; } li { padding-block: 24px; border-bottom: 1px solid var(--line); } li:first-child { padding-top: 0; } li:last-child { border-bottom: none; padding-bottom: 0; }
-  .lab-tag { font-size: .6875rem; letter-spacing: .06em; color: var(--blue); } h3 { font-size: 1.125rem; font-weight: 500; margin-top: 10px; } li p { font-size: .8125rem; color: var(--muted); margin-top: 10px; max-width: 55ch; }
-  @media(max-width: 800px) { .lab-inner { grid-template-columns: 1fr; gap: 40px; padding-block: 64px; } h2 { max-width: none; } .lab-intro > p:not(.section-label) { max-width: 55ch; } }
+  .lab-inner { padding-block: 84px; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(64px, 9vw, 140px); align-items: center; }
+  .lab-ideas { padding: 0; margin: 0; list-style: none; }
+  .lab-ideas li { padding-block: 24px; border-bottom: 1px solid var(--line); }
+  .lab-ideas li:first-child { padding-top: 0; }
+  .lab-ideas li:last-child { border-bottom: none; padding-bottom: 0; }
+  .lab-tag { font-size: .6875rem; letter-spacing: .06em; color: var(--blue); }
+  h3 { font-size: 1.125rem; font-weight: 500; margin-top: 10px; }
+  .lab-ideas p { font-size: .8125rem; color: var(--muted); margin-top: 10px; max-width: 55ch; }
+  .agent-scene { position: relative; width: 100%; min-height: 430px; overflow: hidden; background-image: radial-gradient(circle, var(--line) 1px, transparent 1.3px); background-size: 20px 20px; background-position: 3px 3px; }
+  .agent-graph { position: absolute; width: 94%; top: 12px; right: 0; overflow: visible; }
+  .graph-wires path, .graph-signals path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .graph-wires path { stroke: var(--line); stroke-width: 2.5; }
+  .graph-signals path { stroke: var(--blue); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .graph-nodes circle { fill: var(--line); transform-box: fill-box; transform-origin: center; }
+  .agent-character { position: absolute; left: 5%; bottom: 10%; width: clamp(60px, 7vw, 82px); aspect-ratio: 1; border-radius: var(--radius-media); background: var(--blue); display: flex; align-items: flex-start; justify-content: flex-end; gap: 8px; padding: 21px 15px 0 0; box-sizing: border-box; transform: rotate(-3deg); }
+  .agent-character span { width: 12px; height: 12px; border-radius: 50%; background: var(--paper); }
+  .is-playing .signal { animation: signal-flow 5.8s ease-in-out infinite; }
+  .is-playing .signal-2 { animation-delay: .45s; } .is-playing .signal-3 { animation-delay: .8s; }
+  .is-playing .signal-4 { animation-delay: 1.2s; } .is-playing .signal-5 { animation-delay: 1.55s; }
+  .is-playing .graph-nodes circle { animation: node-activate 5.8s ease-in-out infinite; }
+  .is-playing .node-2 { animation-delay: .4s; }
+  .is-playing .node-3, .is-playing .node-5 { animation-delay: .8s; }
+  .is-playing .node-4, .is-playing .node-6 { animation-delay: 1.2s; }
+  .is-playing .node-7, .is-playing .node-8 { animation-delay: 1.6s; }
+  .is-playing .node-output { animation: output-activate 5.8s ease-in-out infinite; }
+  .is-playing .agent-character { animation: agent-attend 5.8s ease-in-out infinite; }
+  .is-playing .agent-character span { animation: agent-blink 5.8s ease-in-out infinite; }
+  @keyframes signal-flow { 0%, 6% { stroke-dashoffset: 1; } 27%, 67% { stroke-dashoffset: 0; } 85%, 100% { stroke-dashoffset: -1; } }
+  @keyframes node-activate { 0%, 5% { fill: var(--line); transform: scale(1); } 18%, 65% { fill: var(--blue); transform: scale(1.18); } 83%, 100% { fill: var(--line); transform: scale(1); } }
+  @keyframes output-activate { 0%, 38% { fill: var(--line); transform: scale(1); } 49%, 75% { fill: var(--error); transform: scale(1.22); } 88%, 100% { fill: var(--line); transform: scale(1); } }
+  @keyframes agent-attend { 0%, 13%, 70%, 100% { transform: rotate(-3deg) translateY(0); } 24%, 60% { transform: rotate(2deg) translateY(-5px); } }
+  @keyframes agent-blink { 0%, 35%, 39%, 100% { transform: scaleY(1); } 37% { transform: scaleY(.15); } }
+  @media(max-width: 800px) { .lab-inner { grid-template-columns: 1fr; gap: 40px; padding-block: 64px; } .agent-scene { max-width: 500px; min-height: 390px; margin-inline: auto; } }
+  @media(max-width: 520px) { .agent-scene { min-height: 320px; } .agent-character { width: 60px; height: 60px; padding: 15px 12px 0 0; gap: 6px; } .agent-character span { width: 9px; height: 9px; } }
+  @media(prefers-reduced-motion: reduce) { .is-playing .signal, .is-playing .graph-nodes circle, .is-playing .agent-character, .is-playing .agent-character span { animation: none; } .graph-signals path { stroke-dashoffset: 0; } .graph-nodes circle { fill: var(--blue); } .graph-nodes .node-output { fill: var(--error); } }
 </style>

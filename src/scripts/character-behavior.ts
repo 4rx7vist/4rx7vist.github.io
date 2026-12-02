@@ -46,7 +46,7 @@ interface SceneMetrics {
 
 const CLOSED_LID = 'perspective(1100px) rotateX(-76deg) scaleY(.28) translateY(5px)';
 const OPEN_LID = 'perspective(1100px) rotateX(0deg) scaleY(1) translateY(0)';
-const MOTION_TIME_SCALE = 1.55;
+const MOTION_TIME_SCALE = 1.8;
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 const SCENES: Record<SceneVariant, BehaviorStep[]> = {
@@ -218,7 +218,7 @@ class CharacterBehaviorMachine {
           { x: x * .67, y: 0, rotate: direction * -6, scaleX: 1.06, scaleY: .92 },
           { x: x * .84, y: -9, rotate: direction * 7, scaleX: .96, scaleY: 1.05 },
           { x, y: -2, rotate: direction * 11, scaleX: 1.02, scaleY: .98 },
-        ], step.duration / metrics.object.speed, 'cubic-bezier(.45,.05,.55,.95)', signal);
+        ], step.duration / metrics.object.speed, 'cubic-bezier(.42,0,.58,1)', signal);
         break;
       case 'dodge': {
         const height = 54 + metrics.object.size * 32;
@@ -226,7 +226,7 @@ class CharacterBehaviorMachine {
           { x: this.pose.x, y: 4, rotate: direction * -12, scaleX: 1.16, scaleY: .75 },
           { x: (this.pose.x + x) * .5, y: -height, rotate: direction * 22, scaleX: .9, scaleY: 1.12 },
           { x, y: -14, rotate: direction * -6, scaleX: 1.08, scaleY: .86 },
-        ], step.duration, 'cubic-bezier(.2,.75,.2,1)', signal);
+        ], step.duration, 'cubic-bezier(.42,0,.58,1)', signal);
         break;
       }
       case 'collide':
@@ -304,7 +304,7 @@ class CharacterBehaviorMachine {
           { x: this.pose.x, y: this.pose.y + 5, scaleX: 1.14, scaleY: .76, rotate: direction * -8 },
           { x: (this.pose.x + x) * .5, y: arc, scaleX: .9, scaleY: 1.12, rotate: direction * 16 },
           { x, y: targetY, scaleX: 1, scaleY: 1, rotate: direction * -3 },
-        ], step.duration, 'cubic-bezier(.2,.75,.2,1)', signal);
+        ], step.duration, 'cubic-bezier(.42,0,.58,1)', signal);
         break;
       }
       case 'land':
@@ -432,9 +432,12 @@ class CharacterBehaviorMachine {
       transform: this.poseTransform(frame),
       opacity: frame.opacity,
       offset: frame.offset,
+      // Ease every leg of a multi-keyframe move. Applying easing only to the
+      // animation timeline leaves the interpolation between poses linear.
+      easing,
     }));
     const final = complete.at(-1)!;
-    return this.animateElement(this.character, keyframes, duration, easing, signal).then(() => {
+    return this.animateElement(this.character, keyframes, duration, 'linear', signal).then(() => {
       this.pose = { x: final.x, y: final.y, rotate: final.rotate, scaleX: final.scaleX, scaleY: final.scaleY, opacity: final.opacity };
     });
   }

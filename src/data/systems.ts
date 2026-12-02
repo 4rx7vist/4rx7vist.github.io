@@ -85,7 +85,7 @@ export const systems: System[] = [
       { en: 'Electronic billing', es: 'Facturación electrónica' },
     ],
     status, year: 'TODO', caseStudyAvailable: true,
-    image: 'odontologica.png', imageCaption: { en: 'Project context · illustrative photograph', es: 'Contexto del proyecto · fotografía ilustrativa' },
+    image: 'odontologica.png',
     architecture: [{ label: 'Clinic team', kind: 'client' }, { label: 'Application', kind: 'service' }, { label: 'Records API', kind: 'api' }, { label: 'PostgreSQL', kind: 'database' }],
     architectureNote,
     implementation: { en: 'A central administration platform brings together electronic health records, appointment reminders, and electronic billing. The project description includes SMS and email notifications.', es: 'Una plataforma central reúne historias clínicas electrónicas, recordatorios de citas y facturación electrónica. La descripción del proyecto incluye notificaciones por SMS y correo.' },

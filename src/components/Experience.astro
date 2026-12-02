@@ -1,22 +1,23 @@
 ---
 import Text from './Text.astro';
 
-const responsibilities = [
+const experiences = [
   {
-    en: 'Design, build, and maintain backend services and APIs with clear boundaries and dependable integrations.',
-    es: 'Diseñar, construir y mantener servicios backend y APIs con límites claros e integraciones confiables.',
-  },
-  {
-    en: 'Automate CI/CD pipelines and release workflows across development, staging, and production environments.',
-    es: 'Automatizar pipelines de CI/CD y procesos de despliegue entre entornos de desarrollo, staging y producción.',
-  },
-  {
-    en: 'Operate cloud infrastructure, containers, secrets, monitoring, logs, and alerts for production systems.',
-    es: 'Operar infraestructura cloud, contenedores, secretos, monitoreo, logs y alertas para sistemas en producción.',
-  },
-  {
-    en: 'Improve database performance, service reliability, incident response, and technical documentation.',
-    es: 'Mejorar el rendimiento de bases de datos, la confiabilidad de servicios, la respuesta a incidentes y la documentación técnica.',
+    industry: { en: 'FINTECH INDUSTRY', es: 'INDUSTRIA FINTECH' },
+    role: 'Junior Software Engineer',
+    specialization: { en: 'Full-Stack & Cloud Engineering', es: 'Ingeniería Full-Stack y Cloud' },
+    company: 'Zelify',
+    sector: { en: 'Fintech', es: 'Fintech' },
+    employment: { en: 'Internship', es: 'Pasantía' },
+    period: { en: 'Dec 2025 — Nov 2026', es: 'Dic 2025 — Nov 2026' },
+    contributions: [
+      { title: { en: 'Financial compliance', es: 'Cumplimiento financiero' }, description: { en: 'Built customer screening services to support anti-money laundering processes.', es: 'Construí servicios de evaluación de clientes para apoyar procesos contra el lavado de activos.' } },
+      { title: { en: 'Commercial capabilities', es: 'Capacidades comerciales' }, description: { en: 'Developed services enabling merchant offers, discounts, and coupon redemption.', es: 'Desarrollé servicios para habilitar ofertas de comercios, descuentos y canje de cupones.' } },
+      { title: { en: 'Customer experience', es: 'Experiencia del cliente' }, description: { en: 'Built an integrated platform for customer support and service requests.', es: 'Construí una plataforma integrada para soporte al cliente y solicitudes de servicio.' } },
+      { title: { en: 'Engineering productivity', es: 'Productividad de ingeniería' }, description: { en: 'Automated development workflows, software testing, and delivery processes.', es: 'Automaticé flujos de desarrollo, pruebas de software y procesos de entrega.' } },
+      { title: { en: 'Cloud security', es: 'Seguridad cloud' }, description: { en: 'Contributed to production infrastructure, secure access, and service observability.', es: 'Colaboré en infraestructura de producción, acceso seguro y observabilidad de servicios.' } },
+    ],
+    scope: { en: '5 contribution areas · Full-stack delivery · Cloud engineering', es: '5 áreas de contribución · Desarrollo Full-Stack · Ingeniería Cloud' },
   },
 ];
 ---
@@ -24,29 +25,38 @@ const responsibilities = [
 <section id="experience" class="experience" aria-labelledby="experience-title">
   <div class="experience-inner page-width">
     <header class="experience-heading" data-reveal="heading">
-      <p class="section-label"><Text en="EXPERIENCE" es="EXPERIENCIA" /></p>
+      <p class="section-label"><Text en="PROFESSIONAL EXPERIENCE" es="EXPERIENCIA PROFESIONAL" /></p>
       <div>
-        <h2 id="experience-title"><Text en="Building what keeps products running." es="Construyendo lo que mantiene los productos funcionando." /></h2>
-        <p><Text en="Backend engineering and cloud operations, approached as one connected system." es="Ingeniería backend y operaciones cloud, abordadas como un solo sistema conectado." /></p>
+        <h2 id="experience-title"><Text en="From business challenges to working products." es="De los desafíos del negocio a productos funcionales." /></h2>
+        <p><Text en="Building digital products, automating operations, and engineering the infrastructure behind them." es="Creando productos digitales, automatizando operaciones y construyendo la infraestructura que los sostiene." /></p>
       </div>
     </header>
 
-    <article class="role">
-      <div class="role-meta" data-reveal="copy">
-        <p class="role-type"><Text en="CURRENT FOCUS" es="ENFOQUE ACTUAL" /></p>
-        <h3>Backend Engineering<br />/ DevOps</h3>
-        <p class="company"><Text en="Startup Tech Company" es="Startup tecnológica" /></p>
-      </div>
+    {experiences.map((experience, index) => (
+      <article class="role">
+        <div class="role-meta" data-reveal="copy">
+          <p class="role-type">{String(index + 1).padStart(2, '0')} / <Text {...experience.industry} /></p>
+          <h3>{experience.role}</h3>
+          <p class="specialization"><Text {...experience.specialization} /></p>
+          <p class="company">{experience.company}</p>
+          <p class="employment-period"><Text {...experience.period} /></p>
+          <p class="employment-type"><Text {...experience.employment} /> · <Text {...experience.sector} /></p>
+        </div>
 
-      <div class="role-details" data-reveal="list">
-        <h4><Text en="Key responsibilities" es="Responsabilidades principales" /></h4>
-        <ul>
-          {responsibilities.map((responsibility) => (
-            <li><span aria-hidden="true">↳</span><p><Text {...responsibility} /></p></li>
-          ))}
-        </ul>
-      </div>
-    </article>
+        <div class="role-details" data-reveal="list">
+          <h4><Text en="Business contributions" es="Contribuciones al negocio" /></h4>
+          <ul>
+            {experience.contributions.map(contribution => (
+              <li>
+                <span aria-hidden="true">↳</span>
+                <div><h5><Text {...contribution.title} /></h5><p><Text {...contribution.description} /></p></div>
+              </li>
+            ))}
+          </ul>
+          <p class="engineering-scope"><span><Text en="Engineering scope" es="Alcance de ingeniería" /></span><Text {...experience.scope} /></p>
+        </div>
+      </article>
+    ))}
 
     <div class="certificate-row" data-reveal="copy">
       <div>
@@ -65,17 +75,23 @@ const responsibilities = [
   .experience { border-top: 1px solid var(--line); }
   .experience-inner { padding-block: var(--space-section); }
   .experience-heading { display: grid; grid-template-columns: .62fr 1.38fr; gap: clamp(48px, 8vw, 120px); align-items: start; margin-bottom: 78px; }
-  .experience-heading h2 { max-width: 13ch; font-size: clamp(3rem, 5.1vw, 5rem); line-height: 1.04; font-weight: 550; letter-spacing: -.04em; }
-  .experience-heading > div > p { max-width: 54ch; margin-top: 26px; color: var(--muted); font-size: .9375rem; }
+  .experience-heading h2 { max-width: 21ch; font-size: clamp(2.5rem, 3.6vw, 3.5rem); line-height: 1.12; font-weight: 550; letter-spacing: -.035em; }
+  .experience-heading > div > p { max-width: 50ch; margin-top: 24px; color: var(--muted); font-size: 1rem; }
   .role { display: grid; grid-template-columns: .62fr 1.38fr; gap: clamp(48px, 8vw, 120px); padding-top: 28px; border-top: 1px solid var(--ink); }
+  .role + .role { margin-top: 68px; }
   .role-type { color: var(--blue); font-size: .6875rem; letter-spacing: .06em; }
-  .role-meta h3 { margin-top: 18px; font-size: clamp(2rem, 3.7vw, 3.3rem); font-weight: 550; line-height: 1.12; letter-spacing: -.035em; }
-  .company { margin-top: 18px; color: var(--muted); font-size: .875rem; }
-  .role-details h4 { margin: 0 0 22px; font-size: 1.125rem; font-weight: 550; }
+  .role-meta h3 { margin-top: 18px; font-size: clamp(2rem, 3.2vw, 3.1rem); font-weight: 550; line-height: 1.12; letter-spacing: -.035em; }
+  .specialization { margin-top: 16px; color: var(--muted); font-size: 1rem; }
+  .company { margin-top: 48px; font-size: 1.25rem; font-weight: 550; }
+  .employment-period, .employment-type { margin-top: 8px; color: var(--muted); font-size: .875rem; }
+  .role-details h4 { margin: 0 0 32px; font-size: 1.25rem; font-weight: 550; }
   .role-details ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-  .role-details li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding-block: 18px; border-bottom: 1px solid var(--line); }
+  .role-details li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding-block: 28px; border-bottom: 1px solid var(--line); }
   .role-details li > span { color: var(--blue); font-size: .8125rem; padding-top: 2px; }
-  .role-details li p { max-width: 68ch; font-size: .8125rem; color: var(--muted); }
+  .role-details h5 { font-size: 1.0625rem; font-weight: 550; }
+  .role-details li p { max-width: 60ch; margin-top: 8px; font-size: .875rem; color: var(--muted); }
+  .engineering-scope { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 18px; color: var(--muted); font-size: .75rem; }
+  .engineering-scope span { color: var(--ink); font-weight: 550; }
   .certificate-row { display: grid; grid-template-columns: .62fr 1.38fr; gap: clamp(48px, 8vw, 120px); margin-top: 76px; padding-top: 28px; border-top: 1px solid var(--line); }
   .certificate-note { margin-top: 10px; color: var(--muted); font-size: .6875rem; }
   .certificate-name { display: flex; align-items: baseline; justify-content: space-between; gap: 32px; }
@@ -85,7 +101,7 @@ const responsibilities = [
   @media(max-width: 800px) {
     .experience-heading, .role, .certificate-row { grid-template-columns: 1fr; gap: 34px; }
     .experience-heading { margin-bottom: 56px; }
-    .experience-heading h2 { max-width: 12ch; }
+    .experience-heading h2 { max-width: 15ch; }
     .role-details h4 { margin-top: 10px; }
     .certificate-row { margin-top: 56px; }
   }

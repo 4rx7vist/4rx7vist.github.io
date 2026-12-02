@@ -8,8 +8,8 @@ import { sitePath } from '../utils/paths';
       <span class="identity-full">ALEXIS_DEV<span>.</span></span>
     </a>
     <nav class="section-nav" aria-label="Page sections">
-      <a href="#work" data-section-link="work"><span class="nav-index" aria-hidden="true">01</span><span class="nav-label" data-en="Work" data-es="Trabajo">Work</span></a>
-      <a href="#experience" data-section-link="experience"><span class="nav-index" aria-hidden="true">02</span><span class="nav-label" data-en="Experience" data-es="Experiencia">Experience</span></a>
+      <a href="#experience" data-section-link="experience"><span class="nav-index" aria-hidden="true">01</span><span class="nav-label" data-en="Experience" data-es="Experiencia">Experience</span></a>
+      <a href="#work" data-section-link="work"><span class="nav-index" aria-hidden="true">02</span><span class="nav-label" data-en="Work" data-es="Trabajo">Work</span></a>
       <a href="#lab" data-section-link="lab"><span class="nav-index" aria-hidden="true">03</span><span class="nav-label" data-en="Lab" data-es="Lab">Lab</span></a>
       <a href="#contact" data-section-link="contact"><span class="nav-index" aria-hidden="true">04</span><span class="nav-label" data-en="Contact" data-es="Contacto">Contact</span></a>
     </nav>
@@ -129,12 +129,12 @@ import { sitePath } from '../utils/paths';
   .section-nav a[aria-current="true"]::after { transform: scaleY(1); }
   .nav-label { position: absolute; left: calc(100% + 30px); padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--paper); color: var(--ink); font-size: .6875rem; letter-spacing: 0; white-space: nowrap; opacity: 0; transform: translateX(-7px); pointer-events: none; transition: opacity var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out), background-color var(--motion-ui) var(--ease-out), border-color var(--motion-ui) var(--ease-out); }
   .section-nav a:hover .nav-label, .section-nav a:focus-visible .nav-label { opacity: 1; transform: none; }
-  .languages { position: absolute; bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: .6875rem; color: var(--muted); }
+  .languages { position: absolute; bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 1.0625rem; color: var(--muted); }
   .languages > span { transform: rotate(90deg); color: var(--line); }
-  .languages button { min-width: 32px; min-height: 44px; background: transparent; border: 0; color: var(--muted); }
+  .languages button { min-width: 44px; min-height: 44px; background: transparent; border: 0; color: var(--muted); }
   .languages button[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
   .theme-toggle { position: fixed; top: max(22px, env(safe-area-inset-top)); right: max(24px, env(safe-area-inset-right)); z-index: 31; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); }
-  .theme-toggle svg { grid-area: 1 / 1; width: 20px; height: 20px; transition: opacity var(--motion-ui) var(--ease-out), transform var(--motion-ui) var(--ease-out); }
+  .theme-toggle svg { grid-area: 1 / 1; width: 30px; height: 30px; transition: opacity var(--motion-ui) var(--ease-out), transform var(--motion-ui) var(--ease-out); }
   .sun-icon { opacity: 0; transform: rotate(-35deg) scale(.72); }
   :global(html[data-theme="dark"]) .moon-icon { opacity: 0; transform: rotate(35deg) scale(.72); }
   :global(html[data-theme="dark"]) .sun-icon { opacity: 1; transform: rotate(0) scale(1); }
@@ -155,7 +155,7 @@ import { sitePath } from '../utils/paths';
     .section-nav a[aria-current="true"]::after { transform: scaleX(1); }
     .nav-index { display: none; }
     .nav-label { position: static; padding: 0; border: 0; background: transparent; color: currentColor; font-size: .6875rem; opacity: 1; transform: none; pointer-events: auto; }
-    .languages { position: static; margin-left: auto; flex-direction: row; }
+    .languages { position: static; margin-left: auto; flex-direction: row; font-size: .9375rem; }
     .languages > span { transform: none; }
     .theme-toggle { position: static; z-index: auto; align-self: center; flex: 0 0 44px; margin-left: 4px; }
   }

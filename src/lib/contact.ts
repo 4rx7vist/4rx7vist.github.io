@@ -5,7 +5,7 @@ export type Inquiry = {
   projectName: string;
   proposal: string;
 };
-export const contactEmail = 'alexissotomayor95@gmail.com';
+export const contactEmail = 'alexis.sotomayor@owasp.org';
 export const contactPhone = '+593 96 818 7174';
 
 export function inquiryText(inquiry: Inquiry): string {

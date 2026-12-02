@@ -356,6 +356,11 @@ const { media, alt, href, variant } = Astro.props;
     will-change: transform;
   }
 
+  .is-machine-active .project-character {
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+
   .is-active .project-character::before,
   .is-active .project-character::after { animation: impact-burst var(--project-cycle) linear infinite; }
 

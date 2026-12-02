@@ -30,7 +30,7 @@ const sections = [
     <header class="case-header"><p class="section-label"><Text en="SYSTEM NOTES / DRAFT" es="NOTAS DEL SISTEMA / BORRADOR" /></p><h1><Text {...system.name} /></h1><p class="case-summary"><Text {...system.summary} /></p></header>
     <div class="draft-note"><Text en="These notes preserve the existing project information. TODO marks details that still need to be documented or verified." es="Estas notas conservan la información existente del proyecto. TODO señala los detalles que aún deben documentarse o verificarse." /></div>
     <SystemMetadata system={system} detailed />
-    {media && <figure class="case-image"><Image src={media} alt={system.name.en} widths={[600, 1000, 1500].filter(width => width <= media.width)} sizes="(max-width: 800px) calc(100vw - 48px), 1100px" width={Math.min(1500, media.width)} format="webp" loading="eager" /><figcaption><Text {...system.imageCaption!} /></figcaption></figure>}
+    {media && <figure class="case-image"><Image src={media} alt={system.name.en} widths={[600, 1000, 1500].filter(width => width <= media.width)} sizes="(max-width: 800px) calc(100vw - 48px), 1100px" width={Math.min(1500, media.width)} format="webp" loading="eager" /></figure>}
     <div class="case-content">
       {sections.map((section, index) => <section class="case-section"><h2><Text en={section.en} es={section.es} /></h2><div><p class:list={{ pending: section.copy.en.startsWith('TODO') }}><Text {...section.copy} /></p>{index === 3 && <div class="case-architecture"><h3><Text en="Architecture" es="Arquitectura" /></h3><ArchitectureDiagram nodes={system.architecture} /></div>}</div></section>)}
     </div>
