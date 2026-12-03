@@ -31,9 +31,7 @@ if (form) {
     return {
       name: value('name'),
       email: value('email'),
-      phone: value('phone'),
-      projectName: value('projectName'),
-      proposal: value('proposal'),
+      message: value('message'),
     };
   }
   function prepareFallback(inquiry: Inquiry) {

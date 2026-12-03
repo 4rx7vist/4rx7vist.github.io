@@ -1,20 +1,16 @@
 export type Inquiry = {
   name: string;
   email: string;
-  phone: string;
-  projectName: string;
-  proposal: string;
+  message: string;
 };
 export const contactEmail = 'alexis.sotomayor@owasp.org';
 export const contactPhone = '+593 96 818 7174';
 
 export function inquiryText(inquiry: Inquiry): string {
   return [
-    `Name: ${inquiry.name}`,
+    ...(inquiry.name ? [`Name: ${inquiry.name}`] : []),
     `Email: ${inquiry.email}`,
-    `Phone: ${inquiry.phone}`,
-    `Project: ${inquiry.projectName}`,
-    '', 'Project proposal:', inquiry.proposal,
+    '', 'Message:', inquiry.message,
   ].join('\n');
 }
 
@@ -38,5 +34,5 @@ export async function deliverInquiry(inquiry: Inquiry, endpoint?: string): Promi
 }
 
 export function mailDraftUrl(inquiry: Inquiry): string {
-  return `mailto:${contactEmail}?subject=${encodeURIComponent(`PORTVAULT — ${inquiry.projectName || 'Project inquiry'}`)}&body=${encodeURIComponent(inquiryText(inquiry))}`;
+  return `mailto:${contactEmail}?subject=${encodeURIComponent('PORTVAULT — New message')}&body=${encodeURIComponent(inquiryText(inquiry))}`;
 }

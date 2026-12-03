@@ -46,7 +46,7 @@ interface SceneMetrics {
 
 const CLOSED_LID = 'perspective(1100px) rotateX(-76deg) scaleY(.28) translateY(5px)';
 const OPEN_LID = 'perspective(1100px) rotateX(0deg) scaleY(1) translateY(0)';
-const MOTION_TIME_SCALE = 1.8;
+const MOTION_TIME_SCALE = 1;
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 const SCENES: Record<SceneVariant, BehaviorStep[]> = {
@@ -145,7 +145,7 @@ class CharacterBehaviorMachine {
         await this.enter({ ...step, duration: Math.round(step.duration * MOTION_TIME_SCALE) }, signal);
       }
       if (signal.aborted) return;
-      await this.wait(650, signal);
+      await this.wait(350, signal);
       this.resetCycle();
     }
   }

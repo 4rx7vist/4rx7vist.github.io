@@ -14,42 +14,32 @@ const whatsappUrl = `https://wa.me/${contactPhone.replace(/\D/g, '')}`;
         <span>{contactEmail}</span>
         <span class="contact-arrow" aria-hidden="true">↗</span>
       </a>
+      <a class="direct-contact-item" href="https://www.linkedin.com/in/alexis-sotomayor" target="_blank" rel="noopener noreferrer">
+        <span class="linkedin-contact-label"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 0H5C2.239 0 0 2.239 0 5v14c0 2.761 2.239 5 5 5h14c2.761 0 5-2.239 5-5V5c0-2.761-2.239-5-5-5ZM8 19H5V9h3v10ZM6.5 7.732a1.75 1.75 0 1 1 0-3.5 1.75 1.75 0 0 1 0 3.5ZM20 19h-3v-5.604c0-1.337-.026-3.063-1.868-3.063-1.868 0-2.156 1.459-2.156 2.968V19h-3V9h2.881v1.367h.041c.401-.761 1.379-1.563 2.838-1.563C18.772 8.804 20 10.805 20 13.405V19Z" /></svg><Text en="Connect on LinkedIn" es="Conecta conmigo en LinkedIn" /></span>
+        <span class="contact-arrow" aria-hidden="true">↗</span>
+      </a>
     </div>
   </div>
 
   <form id="contact-form" class="intake" data-reveal="copy" data-endpoint={endpoint} action={`mailto:${contactEmail}`} method="post" enctype="text/plain">
     <div class="intake-heading">
-      <h3><Text en="Tell me about it" es="Cuéntame sobre tu idea" /></h3>
-      <span>05</span>
-    </div>
-
-    <div class="field-row">
-      <div class="field">
-        <label for="contact-name"><Text en="Name" es="Nombre" /><span aria-hidden="true"> *</span></label>
-        <input id="contact-name" name="name" autocomplete="name" required maxlength="120" placeholder="Alex" />
-      </div>
-      <div class="field">
-        <label for="contact-email">Email<span aria-hidden="true"> *</span></label>
-        <input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@company.com" />
-      </div>
+      <h3><Text en="Let’s connect." es="Conversemos." /></h3>
     </div>
 
     <div class="field">
-      <label for="contact-phone"><Text en="Phone number" es="Número de teléfono" /><span aria-hidden="true"> *</span></label>
-      <input id="contact-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="40" placeholder="+593 99 000 0000" />
+      <label for="contact-name"><Text en="Name (optional)" es="Nombre (opcional)" /></label>
+      <input id="contact-name" name="name" autocomplete="name" maxlength="120" placeholder="Your name" />
     </div>
-
     <div class="field">
-      <label for="project-name"><Text en="Project name" es="Nombre del proyecto" /><span aria-hidden="true"> *</span></label>
-      <input id="project-name" name="projectName" required maxlength="160" placeholder="Project / Organization" />
+      <label for="contact-email">Email<span aria-hidden="true"> *</span></label>
+      <input id="contact-email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@company.com" />
     </div>
-
     <div class="field">
-      <label for="project-proposal"><Text en="Project proposal" es="Propuesta del proyecto" /><span aria-hidden="true"> *</span></label>
-      <textarea id="project-proposal" name="proposal" rows="5" required maxlength="2400" placeholder="What would you like to build?"></textarea>
+      <label for="contact-message"><Text en="Message" es="Mensaje" /><span aria-hidden="true"> *</span></label>
+      <textarea id="contact-message" name="message" rows="5" required maxlength="2400" placeholder="Tell me what's on your mind…"></textarea>
     </div>
 
-    <button class="button-primary submit" type="submit"><Text en="Send project idea" es="Enviar idea de proyecto" /><span aria-hidden="true">↗</span></button>
+    <button class="button-primary submit" type="submit"><Text en="Send message" es="Enviar mensaje" /><span aria-hidden="true">↗</span></button>
     <p class="form-status" data-form-status role="status" tabindex="-1" hidden></p>
     <div class="contact-fallback" data-contact-fallback hidden>
       <div class="fallback-actions">
@@ -77,6 +67,8 @@ const whatsappUrl = `https://wa.me/${contactPhone.replace(/\D/g, '')}`;
   .direct-contact-list { margin-top: auto; border-top: 1px solid var(--line); }
   .direct-contact-item { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 20px; border-bottom: 1px solid var(--line); font-size: .8125rem; transition: color var(--motion-fast); }
   .direct-contact-item:hover { color: var(--blue); }
+  .linkedin-contact-label { display: inline-flex; align-items: center; gap: 12px; }
+  .linkedin-contact-label svg { width: 17px; height: 17px; flex: 0 0 auto; }
   .contact-arrow { font-size: .875rem; color: var(--muted); transition: transform var(--motion-fast) var(--ease-out), color var(--motion-fast); }
   .direct-contact-item:hover .contact-arrow { color: var(--blue); transform: translate(2px, -2px); }
   .whatsapp-link { position: fixed; right: calc(20px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 30; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #25d366; color: #fff; transition: transform var(--motion-fast) var(--ease-out), background-color var(--motion-fast); }
@@ -86,10 +78,8 @@ const whatsappUrl = `https://wa.me/${contactPhone.replace(/\D/g, '')}`;
   @media(prefers-reduced-motion: reduce) { .whatsapp-link { transition: none; } }
 
   .intake { border-top: 1px solid var(--ink); padding-top: 24px; display: grid; align-content: start; gap: 26px; }
-  .intake-heading { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .intake-heading { padding-bottom: 22px; border-bottom: 1px solid var(--line); }
   .intake-heading h3 { font-size: 1.125rem; font-weight: 550; }
-  .intake-heading > span { color: var(--muted); font-size: .6875rem; }
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .field { min-width: 0; }
   .field label { display: block; font-size: .75rem; font-weight: 550; margin-bottom: 9px; }
   input, textarea { width: 100%; background: var(--soft); border: 1px solid var(--field-line); border-radius: var(--radius-control); padding: 14px 15px; color: var(--ink); font-size: .8125rem; transition: border-color var(--motion-fast), background-color var(--motion-fast), color var(--motion-fast); }
@@ -114,6 +104,5 @@ const whatsappUrl = `https://wa.me/${contactPhone.replace(/\D/g, '')}`;
   }
   @media(max-width: 520px) {
     .contact-copy { min-height: 390px; }
-    .field-row { grid-template-columns: 1fr; gap: 22px; }
   }
 </style>
